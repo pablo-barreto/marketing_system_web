@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icon from '../ui/Icon';
+import { SystemPowerButton } from './SystemPower';
 
 export const NAV_GROUPS = [
     { label: 'General', items: [{ href: '/', icon: 'overview', label: 'Visión general' }] },
@@ -88,7 +89,11 @@ export default function Sidebar({ mode, user, terminalOpen, onToggleTerminal, on
                 ))}
             </nav>
 
-            <div className="hidden md:flex mt-auto flex-col gap-2.5 border-t border-slate-800 pt-4">
+            <div className="md:mt-auto">
+                <SystemPowerButton />
+            </div>
+
+            <div className="hidden md:flex flex-col gap-2.5 border-t border-slate-800 pt-4">
                 <div className="flex justify-between px-2.5">
                     <span className="text-xs text-slate-400">Modo</span>
                     <span className="text-xs font-semibold text-green-400 capitalize">{mode || '—'}</span>

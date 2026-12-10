@@ -7,6 +7,7 @@ import LoginScreen from '../LoginScreen';
 import NotificationToast from '../NotificationToast';
 import SystemLogs from '../SystemLogs';
 import Sidebar from './Sidebar';
+import { SystemPausedBanner } from './SystemPower';
 
 // Marco del panel: exige sesión y pinta la barra lateral, la terminal y los avisos
 export default function AppShell({ children }) {
@@ -29,7 +30,10 @@ export default function AppShell({ children }) {
                 onToggleTerminal={() => setTerminalOpen((o) => !o)}
                 onLogout={logout}
             />
-            <main className="flex-1 min-w-0 flex flex-col">{children}</main>
+            <main className="flex-1 min-w-0 flex flex-col">
+                <SystemPausedBanner />
+                {children}
+            </main>
             <SystemLogs isOpen={terminalOpen} onClose={() => setTerminalOpen(false)} />
             <NotificationToast />
         </div>

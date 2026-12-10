@@ -108,6 +108,11 @@ export const automationService = {
     apiFetch('/api/v1/automation/web-visitors/campaigns', { method: 'POST', json: { recreate } })
 };
 
+// Apagado total del sistema: nada que genere cobros (tareas, IA, anuncios)
+export const systemService = {
+  setPaused: (paused) => apiFetch('/api/v1/system/pause', { method: 'PUT', json: { paused } })
+};
+
 // SEO del sitio: inventario y diagnóstico de WordPress
 export const seoSiteService = {
   sync: (scope = 'all', full = false) => apiFetch('/api/v1/seo-site/sync', { method: 'POST', json: { scope, full } }),
