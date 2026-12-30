@@ -94,6 +94,12 @@ export const automationService = {
 
   sendLeadsReportNow: () => apiFetch('/api/v1/automation/leads-report/send', { method: 'POST', headers: JSON_CT }),
 
+  saveSeoReport: (changes) => apiFetch('/api/v1/automation/seo-report', { method: 'PUT', json: changes }),
+
+  previewSeoReport: () => apiFetch('/api/v1/automation/seo-report/preview'),
+
+  sendSeoReportNow: () => apiFetch('/api/v1/automation/seo-report/send', { method: 'POST', headers: JSON_CT }),
+
   saveWeeklyMetaBudget: (changes) => apiFetch('/api/v1/automation/weekly-meta-budget', { method: 'PUT', json: changes }),
 
   deleteOlderMetaCampaigns: (deleteOnPlatform) =>

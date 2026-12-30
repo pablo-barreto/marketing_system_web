@@ -22,10 +22,36 @@ function LastRun({ label, run, children }) {
     );
 }
 
-// --- Informe semanal de leads ---------------------------------------------------------
+// --- Informes semanales por correo ----------------------------------------------------
 
-function LeadsReportCard() {
-    const { data, loading, refresh } = useApi('/api/v1/automation/leads-report');
+const LEADS_REPORT = {
+    id: 'leads-report-title',
+    endpoint: '/api/v1/automation/leads-report',
+    title: 'Informe semanal de leads',
+    subtitle: 'Correo con los leads de las publicidades de los servicios principales · viernes 6:00 PM (hora Colombia)',
+    sendText: 'Se enviará el informe de los últimos 7 días',
+    save: (changes) => automationService.saveLeadsReport(changes),
+    preview: () => automationService.previewLeadsReport(),
+    send: () => automationService.sendLeadsReportNow(),
+    sentDetail: (r) => ` con ${r.leads} lead(s)`,
+    lastDetail: (last) => `${last.leads} lead(s)`,
+};
+
+const SEO_REPORT = {
+    id: 'seo-report-title',
+    endpoint: '/api/v1/automation/seo-report',
+    title: 'Informe semanal de posicionamiento en Google',
+    subtitle: 'Correo con las posiciones de cada servicio, en lenguaje sencillo · viernes 6:00 PM (hora Colombia)',
+    sendText: 'Se enviará el informe con la última medición',
+    save: (changes) => automationService.saveSeoReport(changes),
+    preview: () => automationService.previewSeoReport(),
+    send: () => automationService.sendSeoReportNow(),
+    sentDetail: (r) => `: ${r.first_page} de ${r.total} en primera página`,
+    lastDetail: (last) => `${last.first_page} de ${last.total} en primera página`,
+};
+
+function EmailReportCard({ report }) {
+    const { data, loading, refresh } = useApi(report.endpoint);
     const [recipients, setRecipients] = useState([]);
     const [draft, setDraft] = useState('');
     const [saving, setSaving] = useState(false);
@@ -53,7 +79,7 @@ function LeadsReportCard() {
     const save = async (changes) => {
         setSaving(true);
         try {
-            await automationService.saveLeadsReport(changes);
+            await report.save(changes);
             refresh();
         } catch (e) {
             Swal.fire('No se pudo guardar', e.message, 'error');
@@ -69,7 +95,7 @@ function LeadsReportCard() {
         }
         const ok = await Swal.fire({
             title: 'Enviar el informe ahora',
-            text: `Se enviará el informe de los últimos 7 días a ${recipients.length} destinatario(s).`,
+            text: `${report.sendText} a ${recipients.length} destinatario(s).`,
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Enviar',
@@ -78,8 +104,8 @@ function LeadsReportCard() {
         if (!ok.isConfirmed) return;
         setSending(true);
         try {
-            const r = await automationService.sendLeadsReportNow();
-            Swal.fire('Informe enviado', `Enviado a ${r.sent.length} destinatario(s) con ${r.leads} lead(s).`, 'success');
+            const r = await report.send();
+            Swal.fire('Informe enviado', `Enviado a ${r.sent.length} destinatario(s)${report.sentDetail(r)}.`, 'success');
             refresh();
         } catch (e) {
             Swal.fire('No se pudo enviar', e.message, 'error');
@@ -90,7 +116,7 @@ function LeadsReportCard() {
 
     const openPreview = async () => {
         try {
-            setPreview(await automationService.previewLeadsReport());
+            setPreview(await report.preview());
         } catch (e) {
             Swal.fire('No se pudo generar la vista previa', e.message, 'error');
         }
@@ -99,11 +125,11 @@ function LeadsReportCard() {
     const last = data?.last_sent;
 
     return (
-        <Card aria-labelledby="leads-report-title">
+        <Card aria-labelledby={report.id}>
             <CardHeader
-                id="leads-report-title"
-                title="Informe semanal de leads"
-                subtitle="Correo con los leads de las publicidades de los servicios principales · viernes 6:00 PM (hora Colombia)"
+                id={report.id}
+                title={report.title}
+                subtitle={report.subtitle}
                 actions={data && (
                     <label className="flex items-center gap-2.5 text-sm font-semibold text-slate-700">
                         {data.enabled ? 'Activo' : 'Pausado'}
@@ -157,7 +183,7 @@ function LeadsReportCard() {
 
                     <div className="border-t border-slate-100 pt-3">
                         <LastRun label="Último envío" run={last}>
-                            {last && <>{last.leads} lead(s) · enviado a {last.sent?.length || 0}{last.failed?.length ? <>, <span className="text-red-700">falló {last.failed.join(', ')}</span></> : null}{last.test && ' · envío manual'}</>}
+                            {last && <>{report.lastDetail(last)} · enviado a {last.sent?.length || 0}{last.failed?.length ? <>, <span className="text-red-700">falló {last.failed.join(', ')}</span></> : null}{last.test && ' · envío manual'}</>}
                         </LastRun>
                     </div>
                 </div>
@@ -603,7 +629,8 @@ export default function AutomationView() {
                 <p className="m-0 text-slate-600">
                     Tareas semanales de los <strong>servicios principales</strong>. Se ejecutan solas; aquí se activan, pausan y configuran.
                 </p>
-                <LeadsReportCard />
+                <EmailReportCard report={LEADS_REPORT} />
+                <EmailReportCard report={SEO_REPORT} />
                 <WeeklyMetaBudgetCard />
                 <WebVisitorsCard />
             </PageBody>
