@@ -48,8 +48,8 @@ export const launchService = {
 
   triggerSeoBoost: () => apiFetch('/api/v1/seo/force-boost', { method: 'POST', headers: JSON_CT }),
 
-  triggerRankingCheck: (scope) =>
-    apiFetch('/api/v1/seo/manual-ranking-check', { method: 'POST', json: { scope } }),
+  triggerRankingCheck: (scope, force = false) =>
+    apiFetch('/api/v1/seo/manual-ranking-check', { method: 'POST', json: { scope, force } }),
 
   triggerScraping: () => apiFetch('/api/v1/admin/manual-scraping', { method: 'POST', headers: JSON_CT }),
 

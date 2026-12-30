@@ -45,11 +45,13 @@ export default function SeoView() {
     const runCheck = async (target) => {
         const targetStatus = statusData?.data?.[target];
         const targetLabel = target === 'national' ? 'nacional' : 'internacional';
-        if (targetStatus && !targetStatus.allowed) {
-            Swal.fire('Verificación al día', `La verificación ${targetLabel} ya cubre este periodo. Próxima: ${fmtDate(targetStatus.next_allowed)}.`, 'info');
-            return;
-        }
-        const ok = await confirm({
+        const force = Boolean(targetStatus && !targetStatus.allowed);
+        const ok = await confirm(force ? {
+            title: 'Verificación al día',
+            text: `La verificación ${targetLabel} ya cubre este periodo (próxima: ${fmtDate(targetStatus.next_allowed)}). Si la repite ahora, vuelve a consultar todo y gasta créditos de SerpHouse.`,
+            icon: 'warning',
+            confirmButtonText: 'Verificar de todos modos',
+        } : {
             title: `Verificar solo ${targetLabel}`,
             text: 'Consulta Google para cada servicio y consume créditos de SerpHouse. Corre en segundo plano.',
             icon: 'question',
@@ -57,7 +59,7 @@ export default function SeoView() {
         });
         if (!ok.isConfirmed) return;
         try {
-            await launchService.triggerRankingCheck(target);
+            await launchService.triggerRankingCheck(target, force);
             setScope(target);
             Swal.fire('Verificación iniciada', 'Las posiciones se actualizarán a medida que avance.', 'success');
             refreshStatus();
