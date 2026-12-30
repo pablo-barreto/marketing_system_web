@@ -41,20 +41,24 @@ export default function SeoView() {
 
     const scopeLabel = scope === 'national' ? 'nacional' : 'internacional';
 
-    const runCheck = async () => {
-        if (status && !status.allowed) {
-            Swal.fire('Verificación al día', `La verificación ${scopeLabel} ya cubre este periodo. Próxima: ${fmtDate(status.next_allowed)}.`, 'info');
+    // Verifica un solo mercado: 'national' o 'international'
+    const runCheck = async (target) => {
+        const targetStatus = statusData?.data?.[target];
+        const targetLabel = target === 'national' ? 'nacional' : 'internacional';
+        if (targetStatus && !targetStatus.allowed) {
+            Swal.fire('Verificación al día', `La verificación ${targetLabel} ya cubre este periodo. Próxima: ${fmtDate(targetStatus.next_allowed)}.`, 'info');
             return;
         }
         const ok = await confirm({
-            title: `Verificar posiciones (${scopeLabel})`,
+            title: `Verificar solo ${targetLabel}`,
             text: 'Consulta Google para cada servicio y consume créditos de SerpHouse. Corre en segundo plano.',
             icon: 'question',
             confirmButtonText: 'Verificar ahora',
         });
         if (!ok.isConfirmed) return;
         try {
-            await launchService.triggerRankingCheck(scope);
+            await launchService.triggerRankingCheck(target);
+            setScope(target);
             Swal.fire('Verificación iniciada', 'Las posiciones se actualizarán a medida que avance.', 'success');
             refreshStatus();
         } catch (e) {
@@ -135,6 +139,8 @@ export default function SeoView() {
                 actions={
                     <>
                         <Button onClick={runScraping}>Sincronizar servicios</Button>
+                        <Button onClick={() => runCheck('national')} disabled={lowCredits}>Verificar nacional</Button>
+                        <Button onClick={() => runCheck('international')} disabled={lowCredits}>Verificar internacional</Button>
                         <Button
                             onClick={runBoost}
                             disabled={lowCredits}
@@ -162,7 +168,7 @@ export default function SeoView() {
                         {status && !status.allowed ? (
                             <span className="text-xs text-slate-500">Próxima disponible: {fmtDate(status.next_allowed)}</span>
                         ) : (
-                            <button type="button" onClick={runCheck} className="self-start border-0 bg-transparent p-0 min-h-6 text-blue-700 text-[13px] font-semibold cursor-pointer hover:underline">
+                            <button type="button" onClick={() => runCheck(scope)} className="self-start border-0 bg-transparent p-0 min-h-6 text-blue-700 text-[13px] font-semibold cursor-pointer hover:underline">
                                 Verificar ahora →
                             </button>
                         )}
